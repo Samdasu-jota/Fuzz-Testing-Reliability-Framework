@@ -1,0 +1,91 @@
+# .clang-tidy — SpeechGuard hardened check configuration
+#
+# Philosophy:
+#   Treat the three high-value check families as warnings-as-errors
+#   (clang-analyzer-security.*, bugprone-integer-division, cppcoreguidelines-pro-bounds-*)
+#   because these are the exact families that catch real bugs in parser code.
+#   Everything else is a warning (good practice, not build-breaking).
+#
+# Run:
+#   cmake --preset tidy && cmake --build build/tidy 2>&1 | grep "warning\|error"
+
+---
+Checks: >
+  -*,
+  clang-analyzer-*,
+  clang-analyzer-security.*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  cert-*,
+  -cert-dcl50-cpp,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-named-parameter,
+  -readability-identifier-length,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner
+
+# Escalate the checks that matter most for parser security and fuzzer correctness.
+# These will be treated as errors (build-breaking) via --warnings-as-errors in
+# cmake/ClangTidyIntegration.cmake.
+WarningsAsErrors: >
+  clang-analyzer-security.*,
+  bugprone-integer-division,
+  bugprone-use-after-move,
+  bugprone-signed-char-misuse,
+  cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  cppcoreguidelines-pro-bounds-constant-array-index,
+  cert-err52-cpp,
+  cert-err58-cpp,
+  modernize-use-nodiscard
+
+HeaderFilterRegex: 'include/hardening/.*'
+
+# Suppress warnings from third-party headers (FetchContent downloads)
+# and from the fuzzer harnesses' use of FuzzedDataProvider internals.
+CheckOptions:
+  # Allow static_cast in type-punning scenarios common in binary parsers
+  - key: cppcoreguidelines-pro-type-reinterpret-cast.enabled
+    value: '0'
+
+  # Naming conventions — match our coding style
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  - key: readability-identifier-naming.MethodCase
+    value: lower_case
+  - key: readability-identifier-naming.MemberCase
+    value: lower_case
+  - key: readability-identifier-naming.MemberSuffix
+    value: '_'
+  - key: readability-identifier-naming.ParameterCase
+    value: lower_case
+  - key: readability-identifier-naming.VariableCase
+    value: lower_case
+  - key: readability-identifier-naming.ConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.NamespaceCase
+    value: lower_case
+
+  # bugprone-implicit-widening: warn on implicit narrowing in integer arithmetic
+  - key: bugprone-implicit-widening-of-multiplication-result.UseCXXStaticCastsInstead
+    value: '1'
+
+  # performance-unnecessary-value-param: don't warn on std::span (pass-by-value is correct)
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: 'span'

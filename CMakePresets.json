@@ -1,0 +1,114 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_C_COMPILER":   "clang"
+      }
+    },
+    {
+      "name": "default",
+      "displayName": "Default debug build (no sanitizers)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "ASan + UBSan — catches memory bugs and UB",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_ASAN":      "ON",
+        "ENABLE_UBSAN":     "ON"
+      }
+    },
+    {
+      "name": "fuzzer",
+      "displayName": "libFuzzer + ASan + UBSan — full fuzz build",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "ENABLE_FUZZING":   "ON",
+        "ENABLE_ASAN":      "ON",
+        "ENABLE_UBSAN":     "ON"
+      }
+    },
+    {
+      "name": "msan",
+      "displayName": "MemorySanitizer — uninitialized reads (no ASan)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_MSAN":      "ON"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "ThreadSanitizer — data races",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_TSAN":      "ON"
+      }
+    },
+    {
+      "name": "tidy",
+      "displayName": "clang-tidy static analysis",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE":  "Debug",
+        "ENABLE_CLANG_TIDY": "ON"
+      }
+    },
+    {
+      "name": "coverage",
+      "displayName": "LLVM source-based coverage for corpus analysis",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_COVERAGE":  "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Optimized release build",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "default",  "configurePreset": "default"  },
+    { "name": "asan",     "configurePreset": "asan"     },
+    { "name": "fuzzer",   "configurePreset": "fuzzer"   },
+    { "name": "msan",     "configurePreset": "msan"     },
+    { "name": "tsan",     "configurePreset": "tsan"     },
+    { "name": "tidy",     "configurePreset": "tidy"     },
+    { "name": "coverage", "configurePreset": "coverage" },
+    { "name": "release",  "configurePreset": "release"  }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    }
+  ]
+}

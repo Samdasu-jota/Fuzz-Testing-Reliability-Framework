@@ -1,0 +1,98 @@
+# .clang-format — SpeechGuard C++ formatting config
+#
+# Based on LLVM style with project-specific adjustments:
+#   - 4-space indentation (matches most C++ parser codebases)
+#   - 100-column limit (wider than LLVM's 80 for readability of long Result<> types)
+#   - BraceWrapping: Allman for class/function/namespace, attached for control flow
+#   - PointerAlignment: Left (T* ptr, not T *ptr)
+
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Column limit
+ColumnLimit: 100
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+# Brace style
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterControlStatement: false    # if/for/while: same line
+  AfterEnum: false
+  AfterFunction: true
+  AfterNamespace: false           # namespace foo {  (same line)
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: false
+  BeforeElse: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+
+# Pointer / reference alignment
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Include sorting
+SortIncludes: CaseInsensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # Project headers first
+  - Regex: '^"hardening/'
+    Priority: 1
+  # System C++ headers
+  - Regex: '^<(algorithm|array|cassert|chrono|cstdint|cstring|filesystem|fstream|functional|iomanip|iterator|memory|optional|regex|sstream|span|string|string_view|system_error|type_traits|unordered_map|utility|variant|vector)>'
+    Priority: 2
+  # C headers
+  - Regex: '^<c'
+    Priority: 3
+  # Everything else (third-party)
+  - Regex: '.*'
+    Priority: 4
+
+# Function parameters / arguments
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: All
+AllowShortLoopsOnASingleLine: false
+AllowAllParametersOfDeclarationOnNextLine: true
+BinPackArguments: false
+BinPackParameters: false
+
+# Template / type formatting
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeTernaryOperators: true
+BreakConstructorInitializers: BeforeColon
+BreakInheritanceList: BeforeColon
+
+# Spaces
+SpaceBeforeParens: ControlStatements
+SpaceInEmptyParentheses: false
+SpacesInAngles: Never
+SpacesInContainerLiterals: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpaceAfterCStyleCast: false
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeRangeBasedForLoopColon: true
+SpaceBeforeSquareBrackets: false
+
+# Comments
+ReflowComments: true
+CommentPragmas: '^ IWYU pragma:'
+
+# C++20 concepts / requires
+RequiresClausePosition: OwnLine
+
+# Trailing comma
+InsertTrailingCommas: None
+
+# Namespace
+NamespaceIndentation: None
+CompactNamespaces: false
+FixNamespaceComments: true
